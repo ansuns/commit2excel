@@ -1,0 +1,50 @@
+# commit2excel 配置文件示例
+# 使用方法：将此文件复制为 config.yaml，按实际情况修改
+
+export:
+  output_dir: "C:/exports/commit_reports"   # 导出目录，不存在则自动创建
+  date_range: "yesterday"                    # yesterday | today | all | custom
+  custom_start: "2026-01-01"                 # date_range=custom 时生效，格式 YYYY-MM-DD
+  custom_end:   "2026-04-23"                 # date_range=custom 时生效，格式 YYYY-MM-DD
+
+# 过滤条件（可选）
+# - author_emails 内部 OR：任一邮箱匹配即通过
+# - author_names  内部 OR：任一姓名匹配即通过
+# - 两者之间 AND：若均非空，则邮箱和姓名都必须匹配
+# - 两者均为空 []：不过滤，导出所有人
+# - 注意：SVN 仓库无 email 信息，配置了 author_emails 后 SVN 提交将被过滤掉
+filter:
+  author_emails:
+    - "alice@example.com"
+    - "bob@example.com"
+  author_names: []       # 空列表 = 不按姓名过滤
+
+scheduler:
+  enabled: true
+  cron: "0 9 * * *"           # 标准 5 段 cron，每天 09:00 执行
+  timezone: "Asia/Shanghai"   # IANA 时区名称
+  run_on_start: false          # true = 程序启动后立即执行一次（调试用）
+
+repositories:
+  - name: "my-git-project"
+    type: "git"
+    path: "C:/projects/my-git-project"
+    branch: "main"            # 指定分支，空 = 不限分支（扫描所有 ref）
+    enabled: true
+
+  - name: "another-git-repo"
+    type: "git"
+    path: "D:/work/another-repo"
+    branch: ""                # 空 = 不指定分支
+    enabled: true
+
+  - name: "legacy-svn"
+    type: "svn"
+    path: "C:/svn/my-project" # SVN 工作副本路径或仓库 URL
+    branch: ""                # SVN 忽略此字段
+    enabled: true
+
+  - name: "archived"
+    type: "git"
+    path: "C:/projects/old"
+    enabled: false            # false = 跳过此仓库

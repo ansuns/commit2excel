@@ -1,0 +1,21 @@
+# Go build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Build directories
+bin/
+dist/
+
+# Local runtime/config files
+config.yaml
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
