@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/exec"
 	"strings"
 	"time"
 	_ "time/tzdata" // embed IANA timezone database (needed on Windows)
@@ -138,6 +139,14 @@ func doExport(cfg *config.Config) error {
 			log.Printf("[skip]  %s (disabled)", repo.Name)
 			continue
 		}
+		if repo.UpdateBeforeRead {
+			log.Printf("[sync]  %s (%s)...", repo.Name, repo.Type)
+			if err := updateRepoSource(repo); err != nil {
+				log.Printf("[warn]  %s sync failed: %v (continue with local history)", repo.Name, err)
+			} else {
+				log.Printf("[sync]  %s updated", repo.Name)
+			}
+		}
 		log.Printf("[read]  %s (%s)...", repo.Name, repo.Type)
 
 		var recs []model.CommitRecord
@@ -251,4 +260,29 @@ func printSummary(results []model.RepoResult) {
 	}
 	fmt.Printf("  Total: %d OK / %d FAIL\n", ok, fail)
 	fmt.Println("----------------------------------------------------------------")
+}
+
+func updateRepoSource(repo config.RepoConfig) error {
+	repoType := strings.ToLower(repo.Type)
+	var cmd *exec.Cmd
+
+	switch repoType {
+	case "git":
+		cmd = exec.Command("git", "-C", repo.Path, "pull")
+		cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0")
+	case "svn":
+		cmd = exec.Command("svn", "update", repo.Path)
+	default:
+		return fmt.Errorf("unsupported repository type %q for sync", repo.Type)
+	}
+
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		msg := strings.TrimSpace(string(out))
+		if msg == "" {
+			return err
+		}
+		return fmt.Errorf("%w: %s", err, msg)
+	}
+	return nil
 }

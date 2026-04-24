@@ -30,21 +30,25 @@ repositories:
     type: "git"
     path: "C:/projects/my-git-project"
     branch: "main"            # 指定分支，空 = 不限分支（扫描所有 ref）
+    update_before_read: false # true = 导出前先 git pull/svn update；失败仅告警并继续读取本地历史
     enabled: true
 
   - name: "another-git-repo"
     type: "git"
     path: "D:/work/another-repo"
     branch: ""                # 空 = 不指定分支
+    update_before_read: false
     enabled: true
 
   - name: "legacy-svn"
     type: "svn"
     path: "C:/svn/my-project" # SVN 工作副本路径或仓库 URL
     branch: ""                # SVN 忽略此字段
+    update_before_read: false
     enabled: true
 
   - name: "archived"
     type: "git"
     path: "C:/projects/old"
+    update_before_read: false
     enabled: false            # false = 跳过此仓库

@@ -36,11 +36,12 @@ type SchedulerConfig struct {
 }
 
 type RepoConfig struct {
-	Name    string `yaml:"name"`
-	Type    string `yaml:"type"` // "git" | "svn"
-	Path    string `yaml:"path"`
-	Branch  string `yaml:"branch"` // git only; empty = default branch
-	Enabled bool   `yaml:"enabled"`
+	Name             string `yaml:"name"`
+	Type             string `yaml:"type"` // "git" | "svn"
+	Path             string `yaml:"path"`
+	Branch           string `yaml:"branch"` // git only; empty = default branch
+	Enabled          bool   `yaml:"enabled"`
+	UpdateBeforeRead bool   `yaml:"update_before_read"`
 }
 
 func Load(path string) (*Config, error) {
